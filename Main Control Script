@@ -1,0 +1,310 @@
+--GIVE STUFF A MOMENT TO LOAD (Only activate if script throws errors during loading, to activate delete --)
+--wait(1)
+--FIND ALL ASSOSICIATED WITH PULL 1
+local pull1 = game.Workspace:FindFirstChild("Blox-Lite BL-10 Pull Station 1")
+local pull1deactivated = pull1:FindFirstChild("Push In/Pull (Deactivated)")
+local pull1activate = pull1deactivated:FindFirstChild("Activate"):FindFirstChild("ClickDetector")
+local pull1reset = pull1deactivated:FindFirstChild("Activate"):FindFirstChild("ProximityPrompt")
+local pull1ledpt1 = pull1:FindFirstChild("L.E.D"):FindFirstChild("1")
+local pull1ledpt2 = pull1:FindFirstChild("L.E.D"):FindFirstChild("2")
+--FIND ALL ASSOSCIATED WITH PULL 2
+local pull2 = game.Workspace:FindFirstChild("Blox-Lite BL-10 Pull Station 2")
+local pull2deactivated = pull2:FindFirstChild("Push In/Pull (Deactivated)")
+local pull2activate = pull2deactivated:FindFirstChild("Activate"):FindFirstChild("ClickDetector")
+local pull2reset = pull2deactivated:FindFirstChild("Activate"):FindFirstChild("ProximityPrompt")
+local pull2ledpt1 = pull2:FindFirstChild("L.E.D"):FindFirstChild("1")
+local pull2ledpt2 = pull2:FindFirstChild("L.E.D"):FindFirstChild("2")
+--FIND ALL ASSOCIATED WITH PULL 3
+local pull3 = game.Workspace:FindFirstChild("Blox-Lite BL-10 Pull Station 3")
+local pull3deactivated = pull3:FindFirstChild("Push In/Pull (Deactivated)")
+local pull3activate = pull3deactivated:FindFirstChild("Activate"):FindFirstChild("ClickDetector")
+local pull3reset = pull3deactivated:FindFirstChild("Activate"):FindFirstChild("ProximityPrompt")
+local pull3ledpt1 = pull3:FindFirstChild("L.E.D"):FindFirstChild("1")
+local pull3ledpt2 = pull3:FindFirstChild("L.E.D"):FindFirstChild("2")
+--FIND ALL ASSOSCIATED WITH HORN 1
+local horn1 = game.Workspace:FindFirstChild("S2R Horn/Speaker Strobe 1")
+local horn1strobe = horn1:FindFirstChild("Filament"):FindFirstChild("SpotLight")
+local horn1speaker = horn1:FindFirstChild("Speaker/Horn"):FindFirstChild("Sound")
+--FIND ALL ASSOSCIATED WITH HORN 2
+local horn2 = game.Workspace:FindFirstChild("S2R Horn/Speaker Strobe 2")
+local horn2strobe = horn2:FindFirstChild("Filament"):FindFirstChild("SpotLight")
+local horn2speaker = horn2:FindFirstChild("Speaker/Horn"):FindFirstChild("Sound")
+--FIND ALL ASSOSCIATED WITH HORN 3
+local horn3 = game.Workspace:FindFirstChild("S2R Horn/Speaker Strobe 3")
+local horn3strobe = horn3:FindFirstChild("Filament"):FindFirstChild("SpotLight")
+local horn3speaker = horn3:FindFirstChild("Speaker/Horn"):FindFirstChild("Sound")
+--FIND ALL ASSOSCIATED WITH HORN 4
+local horn4 = game.Workspace:FindFirstChild("S2R Horn/Speaker Strobe 4")
+local horn4strobe = horn4:FindFirstChild("Filament"):FindFirstChild("SpotLight")
+local horn4speaker = horn4:FindFirstChild("Speaker/Horn"):FindFirstChild("Sound")
+--FIND ALL ASSOCIATED WITH FACP
+local FACP = game.Workspace:FindFirstChild("Blox-Lite FACP")
+local powerled = FACP:FindFirstChild("Powerled")
+local alarmled = FACP:FindFirstChild("Alarmled")
+local trblled = FACP:FindFirstChild("Trblled")
+local silenceled = FACP:FindFirstChild("Silenceled")
+local silenbutton = FACP:FindFirstChild("Silbutton"):FindFirstChild("ClickDetector")
+local resetbutton = FACP:FindFirstChild("Resbutton"):FindFirstChild("ClickDetector")
+--FIND ALL ASSOCIATED WITH ANN-1
+local annunciator = game.Workspace:FindFirstChild("Blox-Lite ANN-1")
+local alarmlight = annunciator:FindFirstChild("ALARM")
+local trbllight = annunciator:FindFirstChild("TRBL")
+--Booleans
+alarmactive = false
+trblactive = false
+silenceactive = false
+resetactive = false
+hornsactive = false
+strobesactive = false
+blink1active = true
+blink2active = true
+blink3active = true
+pull1active = false
+pull2active = false
+pull3active = false
+strobing = false
+--FUNCTIONS--
+--POWER FUNCTION
+function power()
+	powerled.Material = "Neon"
+end
+
+power()
+--ALARM FUNCTION
+function alarm()
+	print("Alarm status activated")
+	alarmactive = true
+	hornsactive = true
+	strobesactive = true
+	strobes()
+	horns()
+	alarmled.Material = "Neon"
+	silenceled.Material = "Plastic"
+end
+--RESET FUNCTION
+function reset()
+	print("Reset in Progress.")
+	resetactive = true
+	strobesactive = false
+	hornsactive = false
+	strobing = false
+	strobes()
+	silence()
+	alarmled.Material = "Neon"
+	powerled.Material = "Neon"
+	silenceled.Material = "Neon"
+	trblled.Material = "Neon"
+	wait(3)
+	alarmled.Material = "Plastic"
+	trblled.Material = "Plastic"
+	silenceled.Material = "Plastic"
+	resetactive = false
+	alarmactive = false
+	hornsactive = false
+	if pull1active == false then
+		blink1active = true
+		blink1()
+	end
+	if pull2active == false then
+		blink2active = true
+		blink2()
+	end
+	if pull3active == false then
+		blink3active = true
+		blink3()
+	end
+	strobesactive = false
+	blink1()
+	blink2()
+	blink3()
+	if pull1active or pull2active or pull3active then
+		alarm()
+	else
+	end
+end
+--SILENCE FUNCTION
+function silence()
+	silenceled.Material = "Neon"
+	if silenceactive or resetactive then
+		horn1speaker:Stop()
+		horn2speaker:Stop()
+		horn3speaker:stop()
+		horn4speaker:Stop()
+		horns()
+	end
+end
+--STROBE FUNCTION
+function strobes()
+	if strobesactive and not strobing then
+		task.spawn(function()
+			strobing = true
+			while true do
+				horn1strobe.Enabled = true
+				horn2strobe.Enabled = true
+				horn3strobe.Enabled = true
+				horn4strobe.Enabled = true
+				task.wait(0.1)
+				horn1strobe.Enabled = false
+				horn2strobe.Enabled = false
+				horn3strobe.Enabled = false
+				horn4strobe.Enabled = false
+				task.wait(1)
+				if strobesactive == false or resetactive == true then
+					break
+				else
+					continue
+				end
+			end
+		end)
+		if strobesactive == false or strobing == true then
+		end
+	end
+end
+--HORN FUNCTION
+function horns()
+	if hornsactive and not silenceactive then
+		if not horn1speaker.IsPlaying then
+			horn1speaker:Play()
+			horn1speaker.Looped = true
+			horn2speaker:Play()
+			horn2speaker.Looped = true
+			horn3speaker:Play()
+			horn3speaker.Looped = true
+			horn4speaker:Play()
+			horn4speaker.Looped = true
+		else if horn1speaker.IsPlaying or silenceactive then
+			end
+		end
+	end
+end
+--PULL1 SCRIPT
+pull1activate.MouseClick:Connect(function()
+	print("Pull 1 Activation")
+	pull1active = true
+	blink1active = false
+	blink1()
+	silenceactive = false
+	pull1ledpt1.Material = "Neon"
+	pull1ledpt2.Material = "Neon"
+	alarm()
+	pull1activate.MaxActivationDistance = 0
+	pull1reset.Enabled = true
+end)
+
+pull1reset.Triggered:Connect(function()
+	pull1active = false
+	print("Pull 1 Reset")
+	pull1reset.Enabled = false
+	pull1activate.MaxActivationDistance = 32
+end)
+--PULL2 SCRIPT
+pull2activate.MouseClick:Connect(function()
+	print("Pull 2 Activation")
+	pull2active = true
+	blink2active = false
+	blink2()
+	silenceactive = false
+	pull2ledpt1.Material = "Neon"
+	pull2ledpt2.Material = "Neon"
+	alarm()
+	pull2activate.MaxActivationDistance = 0
+	pull2reset.Enabled = true
+end)
+
+pull2reset.Triggered:Connect(function()
+	pull2active = false
+	pull2reset.Enabled = false
+	pull2activate.MaxActivationDistance = 32
+end)
+--PULL3 SCRIPT
+pull3activate.MouseClick:Connect(function()
+	print("Pull 3 Activation")
+	pull3active = true
+	blink3active = false
+	blink3()
+	silenceactive = false
+	pull3ledpt1.Material = "Neon"
+	pull3ledpt2.Material = "Neon"
+	alarm()
+	pull3activate.MaxActivationDistance = 0
+	pull3reset.Enabled = true
+end)
+
+pull3reset.Triggered:Connect(function()
+	pull3active = false
+	pull3reset.Enabled = false
+	pull3activate.MaxActivationDistance = 32
+end)
+--RESET SYSTEM SCRIPT
+resetbutton.MouseClick:Connect(function()
+	reset()
+end)
+--SILENCE ALARM SCRIPT
+silenbutton.MouseClick:Connect(function()
+	silenceactive = true
+	silence()
+end)
+--PULL1 BLINK
+function blink1()
+	if blink1active then
+		task.spawn(function()
+			while true do
+				pull1ledpt1.Material = "Neon"
+				pull1ledpt2.Material = "Neon"
+				wait(0.1)
+				pull1ledpt1.Material = "Plastic"
+				pull1ledpt2.Material = "Plastic"
+				wait(5)
+				if blink1active == false then
+					break
+				end
+			end
+		end)
+	else if blink1active == false then
+		end
+	end
+end
+--PULL2 BLINK
+function blink2()
+	if blink2active then
+		task.spawn(function()
+			while true do
+				pull2ledpt1.Material = "Neon"
+				pull2ledpt2.Material = "Neon"
+				wait(0.1)
+				pull2ledpt1.Material = "Plastic"
+				pull2ledpt2.Material = "Plastic"
+				wait(5)
+				if blink2active == false then
+					break
+				end
+			end
+		end)
+	else if blink2active == false then
+		end
+	end
+end
+--PULL3 BLINK
+function blink3()
+	if blink3active then
+		task.spawn(function()
+			while true do
+				pull3ledpt1.Material = "Neon"
+				pull3ledpt2.Material = "Neon"
+				wait(0.1)
+				pull3ledpt1.Material = "Plastic"
+				pull3ledpt2.Material = "Plastic"
+				wait(5)
+				if blink3active == false then
+					break
+				end
+			end
+		end)
+	else if blink3active == false then
+		end
+	end
+end
+
+blink1()
+blink2()
+blink3()
